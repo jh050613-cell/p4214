@@ -4,9 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>월 목표 매출 달성 판정기 (C형)</title>
-    <meta name="description" content="월 목표 매출, 현재 달성 매출, 추가 계약 매출을 입력해 예상 총매출과 목표 달성 여부 및 부족분을 판정하는 계산기입니다." />
+    <meta
+      name="description"
+      content="월 목표 매출, 현재 달성 매출, 추가 계약 매출을 입력해 예상 총매출과 목표 달성 여부 및 부족분을 판정하는 계산기입니다."
+    />
     <meta property="og:title" content="월 목표 매출 달성 판정기 (C형)" />
-    <meta property="og:description" content="월 목표 매출, 현재 달성 매출, 추가 계약 매출을 입력해 예상 총매출과 목표 달성 여부 및 부족분을 판정하는 계산기입니다." />
+    <meta
+      property="og:description"
+      content="월 목표 매출, 현재 달성 매출, 추가 계약 매출을 입력해 예상 총매출과 목표 달성 여부 및 부족분을 판정하는 계산기입니다."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,10 +21,1220 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg-canvas: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --border-default: #e2e8f0;
+        --border-input: #cbd5e1;
+        --border-soft: #f1f5f9;
+        --text-strong: #020617;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --text-placeholder: #94a3b8;
+        --accent-primary: #0f172a;
+        --accent-primary-hover: #1e293b;
+        --accent-focus: #2563eb;
+        --success-text: #059669;
+        --success-bar: #059669;
+        --danger-text: #dc2626;
+        --danger-strong: #b91c1c;
+        --danger-bg: rgba(254, 242, 242, 0.75);
+        --danger-border: #fecaca;
+        --warn-text: #78350f;
+        --warn-subtext: #92400e;
+        --warn-icon: #d97706;
+        --warn-bg: rgba(255, 251, 235, 0.8);
+        --warn-border: #fde68a;
+        --bar-add: #2563eb;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: "Plus Jakarta Sans", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .font-mono-tabular {
+        font-family: "JetBrains Mono", "Noto Sans KR", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .page-container {
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 3rem;
+      }
+
+      /* 맨 위 제목 줄 */
+      .top-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .app-title {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-strong);
+        white-space: nowrap;
+      }
+
+      .maker-area {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .maker-display {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .maker-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        padding: 0;
+        border: 0;
+        border-radius: 0.375rem;
+        background: transparent;
+        color: var(--text-placeholder);
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        background-color: var(--border-default);
+        color: var(--text-primary);
+      }
+
+      .icon-btn:focus-visible,
+      .btn-primary:focus-visible,
+      .btn-secondary:focus-visible,
+      .btn-small:focus-visible,
+      .text-link-btn:focus-visible {
+        outline: 2px solid var(--accent-focus);
+        outline-offset: 2px;
+      }
+
+      .maker-form {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .maker-input {
+        width: 7rem;
+        padding: 0.25rem 0.625rem;
+        border: 1px solid var(--border-input);
+        border-radius: 0.375rem;
+        background: var(--bg-surface);
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .maker-input:focus {
+        outline: none;
+        border-color: var(--accent-focus);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+      }
+
+      .btn-small {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        height: 2rem;
+        padding: 0 0.625rem;
+        border: 0;
+        border-radius: 0.375rem;
+        background: var(--accent-primary);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease;
+      }
+
+      .btn-small:hover {
+        background: var(--accent-primary-hover);
+      }
+
+      /* 메인 2열 그리드 */
+      .main-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+        align-items: start;
+      }
+
+      .panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        border-radius: 0.75rem;
+        padding: 1.5rem;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .panel-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .panel-meta {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      /* 입력 폼 */
+      .sales-form {
+        margin-top: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .input-wrap {
+        position: relative;
+        margin-top: 0.375rem;
+      }
+
+      .sales-input {
+        display: block;
+        width: 100%;
+        padding: 0.625rem 3.5rem 0.625rem 0.875rem;
+        border: 1px solid var(--border-input);
+        border-radius: 0.5rem;
+        background: var(--bg-surface);
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        text-align: right;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .sales-input::placeholder {
+        color: var(--text-placeholder);
+      }
+
+      .sales-input:focus {
+        outline: none;
+        border-color: var(--accent-focus);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+      }
+
+      .input-unit {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 0.875rem;
+        display: flex;
+        align-items: center;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+
+      .form-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-top: 0.5rem;
+      }
+
+      .btn-primary {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--accent-primary);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, transform 0.1s ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-primary-hover);
+      }
+
+      .btn-primary:active {
+        transform: translateY(1px);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-input);
+        border-radius: 0.5rem;
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 0.15s ease;
+      }
+
+      .btn-secondary:hover {
+        background: var(--bg-canvas);
+      }
+
+      /* 결과 상태 */
+      .empty-state {
+        margin-top: 1.5rem;
+        padding: 2.5rem 1rem;
+        text-align: center;
+      }
+
+      .empty-title {
+        margin: 0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .empty-title strong {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .empty-desc {
+        margin: 0.5rem 0 0;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .error-box {
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 1rem;
+        border: 1px solid var(--warn-border);
+        border-radius: 0.5rem;
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
+
+      .error-icon {
+        flex-shrink: 0;
+        margin-top: 0.125rem;
+        color: var(--warn-icon);
+      }
+
+      .error-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      .error-desc {
+        margin: 0.25rem 0 0;
+        font-size: 0.875rem;
+        color: var(--warn-subtext);
+      }
+
+      .result-body {
+        margin-top: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .result-summary {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .metric-label {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .metric-value {
+        margin: 0.25rem 0 0;
+        font-size: 1.875rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-strong);
+      }
+
+      .metric-unit {
+        margin-left: 0.25rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .verdict-row {
+        margin-top: 0.25rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      .verdict-achieved {
+        color: var(--success-text);
+      }
+
+      .verdict-missed {
+        color: var(--danger-text);
+      }
+
+      .shortfall-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.875rem 1rem;
+        border: 1px solid var(--danger-border);
+        border-radius: 0.5rem;
+        background: var(--danger-bg);
+        color: var(--danger-strong);
+      }
+
+      .shortfall-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .shortfall-value {
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      /* 달성률 바 */
+      .progress-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .progress-rate {
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .progress-track {
+        margin-top: 0.5rem;
+        display: flex;
+        width: 100%;
+        height: 0.75rem;
+        overflow: hidden;
+        border-radius: 9999px;
+        background: var(--bg-subtle);
+      }
+
+      .progress-current {
+        height: 100%;
+        background: var(--accent-primary-hover);
+        transition: width 0.2s ease;
+      }
+
+      .progress-additional {
+        height: 100%;
+        background: var(--bar-add);
+        transition: width 0.2s ease;
+      }
+
+      .progress-additional.achieved {
+        background: var(--success-bar);
+      }
+
+      .progress-legend {
+        margin-top: 0.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .legend-swatch {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 2px;
+      }
+
+      .swatch-current {
+        background: var(--accent-primary-hover);
+      }
+
+      .swatch-add {
+        background: var(--bar-add);
+      }
+
+      .swatch-add.achieved {
+        background: var(--success-bar);
+      }
+
+      /* 세부 내역 */
+      .breakdown-wrap {
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-soft);
+      }
+
+      .breakdown-list {
+        margin: 0;
+        padding: 0;
+        font-size: 0.875rem;
+      }
+
+      .breakdown-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.625rem 0;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .breakdown-row:last-child {
+        border-bottom: 0;
+      }
+
+      .breakdown-row dt {
+        color: var(--text-secondary);
+      }
+
+      .breakdown-row dd {
+        margin: 0;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .breakdown-row.total dt {
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .breakdown-row.total dd {
+        font-weight: 700;
+        color: var(--text-strong);
+      }
+
+      /* 최근 계산 기록 */
+      .history-section {
+        margin-top: 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .history-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .history-title {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .text-link-btn {
+        padding: 0.125rem 0.25rem;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        font-size: 0.75rem;
+        color: var(--text-placeholder);
+        cursor: pointer;
+        transition: color 0.15s ease;
+      }
+
+      .text-link-btn:hover {
+        color: var(--text-secondary);
+      }
+
+      .history-list {
+        list-style: none;
+        margin: 0.75rem 0 0;
+        padding: 0;
+        font-size: 0.75rem;
+      }
+
+      .history-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .history-item:last-child {
+        border-bottom: 0;
+      }
+
+      .history-left {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+      }
+
+      .history-time {
+        color: var(--text-placeholder);
+      }
+
+      .history-right {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .history-shortfall {
+        color: var(--danger-text);
+      }
+
+      .history-verdict {
+        font-weight: 600;
+      }
+
+      @media (min-width: 640px) {
+        .page-container {
+          padding: 2.5rem 1.5rem 3.5rem;
+        }
+
+        .app-title {
+          font-size: 1.5rem;
+        }
+
+        .result-summary {
+          flex-direction: row;
+          align-items: flex-end;
+        }
+
+        .verdict-col {
+          text-align: right;
+        }
+
+        .metric-value {
+          font-size: 2.25rem;
+        }
+
+        .verdict-row {
+          font-size: 1.5rem;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .main-grid {
+          grid-template-columns: 5fr 7fr;
+        }
+      }
+    </style>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <div class="page-container">
+      <!-- 맨 위 제목 줄: 앱 제목과 유형(좌) + 제작자 표기(우) -->
+      <header class="top-header">
+        <h1 class="app-title">월 목표 매출 달성 판정기 (C형)</h1>
+
+        <div class="maker-area">
+          <div id="maker-display" class="maker-display">
+            <span id="maker-text" class="maker-label">제작자:홍길동</span>
+            <button
+              id="edit-maker-btn"
+              type="button"
+              class="icon-btn"
+              title="제작자 이름(닉네임) 변경"
+              aria-label="제작자 이름 변경"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                <path d="m15 5 4 4" />
+              </svg>
+            </button>
+          </div>
+
+          <form id="maker-form" class="maker-form hidden">
+            <label for="maker-input" class="maker-label">제작자:</label>
+            <input
+              id="maker-input"
+              type="text"
+              class="maker-input"
+              placeholder="이름(한글)"
+              maxlength="20"
+            />
+            <button type="submit" class="btn-small">적용</button>
+          </form>
+        </div>
+      </header>
+
+      <!-- 메인 워크스페이스 -->
+      <main class="main-grid">
+        <!-- 좌측 입력 패널 -->
+        <section aria-labelledby="input-section-title" class="panel">
+          <div class="panel-header">
+            <h2 id="input-section-title" class="panel-title">매출 정보 입력</h2>
+            <span class="panel-meta">단위: 만원 · 0 이상 입력</span>
+          </div>
+
+          <form id="sales-form" class="sales-form" novalidate>
+            <div>
+              <label for="target-sales" class="field-label">월 목표 매출</label>
+              <div class="input-wrap">
+                <input
+                  id="target-sales"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  placeholder="예: 5000"
+                  class="sales-input font-mono-tabular"
+                />
+                <span class="input-unit">만원</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="current-sales" class="field-label">현재 달성 매출</label>
+              <div class="input-wrap">
+                <input
+                  id="current-sales"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  placeholder="예: 3200"
+                  class="sales-input font-mono-tabular"
+                />
+                <span class="input-unit">만원</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="additional-sales" class="field-label">추가 계약 매출</label>
+              <div class="input-wrap">
+                <input
+                  id="additional-sales"
+                  type="number"
+                  inputmode="decimal"
+                  step="any"
+                  placeholder="예: 1200"
+                  class="sales-input font-mono-tabular"
+                />
+                <span class="input-unit">만원</span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="16" height="20" x="4" y="2" rx="2" />
+                  <line x1="8" x2="16" y1="6" y2="6" />
+                  <line x1="16" x2="16" y1="14" y2="18" />
+                  <path d="M16 10h.01" />
+                  <path d="M12 10h.01" />
+                  <path d="M8 10h.01" />
+                  <path d="M12 14h.01" />
+                  <path d="M8 14h.01" />
+                  <path d="M12 18h.01" />
+                  <path d="M8 18h.01" />
+                </svg>
+                <span>계산하기</span>
+              </button>
+
+              <button id="reset-btn" type="button" class="btn-secondary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>초기화</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 우측 판정 결과 패널 -->
+        <section aria-labelledby="result-section-title" aria-live="polite" class="panel">
+          <div class="panel-header">
+            <h2 id="result-section-title" class="panel-title">달성 판정 결과</h2>
+            <span class="panel-meta">예상 총매출 = 현재 달성 매출 + 추가 계약 매출</span>
+          </div>
+
+          <!-- 초기 안내 상태 -->
+          <div id="empty-state" class="empty-state">
+            <p class="empty-title">
+              왼쪽 입력칸에 매출 금액을 입력한 뒤 <strong>'계산하기'</strong> 버튼을 눌러 주세요.
+            </p>
+            <p class="empty-desc">
+              예상 총매출과 목표 달성 판정, 미달 시 목표까지의 부족액이 표시됩니다.
+            </p>
+          </div>
+
+          <!-- 입력 검증 오류 상태 -->
+          <div id="error-box" class="error-box hidden" role="alert">
+            <svg class="error-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+              <path d="M12 9v4" />
+              <path d="M12 17h.01" />
+            </svg>
+            <div>
+              <p id="error-title" class="error-title">값을 확인해 주세요</p>
+              <p class="error-desc">
+                월 목표 매출, 현재 달성 매출, 추가 계약 매출에 빈칸이나 음수 없이 0 이상의 숫자를 입력해 주세요.
+              </p>
+            </div>
+          </div>
+
+          <!-- 계산 결과 상태 -->
+          <div id="result-body" class="result-body hidden">
+            <div class="result-summary">
+              <div>
+                <p class="metric-label">예상 총매출</p>
+                <p class="metric-value font-mono-tabular">
+                  <span id="expected-total-value">0</span><span class="metric-unit">만원</span>
+                </p>
+              </div>
+
+              <div class="verdict-col">
+                <p class="metric-label">판정</p>
+                <div id="verdict-row" class="verdict-row verdict-achieved">
+                  <span id="verdict-icon" aria-hidden="true"></span>
+                  <span id="verdict-text">목표 달성</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 부족분 안내: 목표 미달일 때만 표시 -->
+            <div id="shortfall-box" class="shortfall-box hidden">
+              <span class="shortfall-label">부족분 안내</span>
+              <span id="shortfall-text" class="shortfall-value font-mono-tabular">목표까지 0만원 부족</span>
+            </div>
+
+            <!-- 진행 현황 바 -->
+            <div>
+              <div class="progress-header">
+                <span>목표 대비 진행 현황</span>
+                <span id="achievement-rate-text" class="progress-rate font-mono-tabular">달성률 0%</span>
+              </div>
+              <div
+                id="progress-track"
+                class="progress-track"
+                role="progressbar"
+                aria-valuenow="0"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-label="목표 매출 달성률"
+              >
+                <div id="progress-current" class="progress-current" style="width: 0%"></div>
+                <div id="progress-additional" class="progress-additional" style="width: 0%"></div>
+              </div>
+              <div class="progress-legend">
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-current" aria-hidden="true"></span>
+                  현재 달성 매출
+                </span>
+                <span class="legend-item">
+                  <span id="legend-add-swatch" class="legend-swatch swatch-add" aria-hidden="true"></span>
+                  추가 계약 매출
+                </span>
+              </div>
+            </div>
+
+            <!-- 세부 내역 -->
+            <div class="breakdown-wrap">
+              <dl class="breakdown-list">
+                <div class="breakdown-row">
+                  <dt>월 목표 매출</dt>
+                  <dd id="detail-target" class="font-mono-tabular">0만원</dd>
+                </div>
+                <div class="breakdown-row">
+                  <dt>현재 달성 매출</dt>
+                  <dd id="detail-current" class="font-mono-tabular">0만원</dd>
+                </div>
+                <div class="breakdown-row">
+                  <dt>추가 계약 매출</dt>
+                  <dd id="detail-additional" class="font-mono-tabular">+ 0만원</dd>
+                </div>
+                <div class="breakdown-row total">
+                  <dt>예상 총매출</dt>
+                  <dd id="detail-total" class="font-mono-tabular">0만원</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- 최근 계산 기록 -->
+          <div id="history-section" class="history-section hidden">
+            <div class="history-header">
+              <h3 class="history-title">최근 계산 기록</h3>
+              <button id="clear-history-btn" type="button" class="text-link-btn">기록 비우기</button>
+            </div>
+            <ul id="history-list" class="history-list"></ul>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        var MAKER_STORAGE_KEY = 'sales-target-checker-maker-name';
+
+        var makerDisplay = document.getElementById('maker-display');
+        var makerText = document.getElementById('maker-text');
+        var editMakerBtn = document.getElementById('edit-maker-btn');
+        var makerForm = document.getElementById('maker-form');
+        var makerInput = document.getElementById('maker-input');
+
+        var salesForm = document.getElementById('sales-form');
+        var targetInput = document.getElementById('target-sales');
+        var currentInput = document.getElementById('current-sales');
+        var additionalInput = document.getElementById('additional-sales');
+        var resetBtn = document.getElementById('reset-btn');
+
+        var emptyState = document.getElementById('empty-state');
+        var errorBox = document.getElementById('error-box');
+        var resultBody = document.getElementById('result-body');
+
+        var expectedTotalValue = document.getElementById('expected-total-value');
+        var verdictRow = document.getElementById('verdict-row');
+        var verdictIcon = document.getElementById('verdict-icon');
+        var verdictText = document.getElementById('verdict-text');
+
+        var shortfallBox = document.getElementById('shortfall-box');
+        var shortfallText = document.getElementById('shortfall-text');
+
+        var achievementRateText = document.getElementById('achievement-rate-text');
+        var progressTrack = document.getElementById('progress-track');
+        var progressCurrent = document.getElementById('progress-current');
+        var progressAdditional = document.getElementById('progress-additional');
+        var legendAddSwatch = document.getElementById('legend-add-swatch');
+
+        var detailTarget = document.getElementById('detail-target');
+        var detailCurrent = document.getElementById('detail-current');
+        var detailAdditional = document.getElementById('detail-additional');
+        var detailTotal = document.getElementById('detail-total');
+
+        var historySection = document.getElementById('history-section');
+        var historyList = document.getElementById('history-list');
+        var clearHistoryBtn = document.getElementById('clear-history-btn');
+
+        var historyItems = [];
+        var makerName = '홍길동';
+
+        try {
+          var savedMaker = window.localStorage.getItem(MAKER_STORAGE_KEY);
+          if (savedMaker && savedMaker.trim() !== '') {
+            makerName = savedMaker.trim();
+          }
+        } catch (e) {
+          // 저장소 접근 제한 환경 무시
+        }
+
+        function renderMakerName() {
+          makerText.textContent = '제작자:' + makerName;
+        }
+
+        renderMakerName();
+
+        editMakerBtn.addEventListener('click', function () {
+          makerInput.value = makerName;
+          makerDisplay.classList.add('hidden');
+          makerForm.classList.remove('hidden');
+          makerInput.focus();
+          makerInput.select();
+        });
+
+        makerForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var trimmed = makerInput.value.trim();
+          if (trimmed !== '') {
+            makerName = trimmed;
+            try {
+              window.localStorage.setItem(MAKER_STORAGE_KEY, makerName);
+            } catch (err) {
+              // 저장소 접근 제한 환경 무시
+            }
+          }
+          renderMakerName();
+          makerForm.classList.add('hidden');
+          makerDisplay.classList.remove('hidden');
+        });
+
+        function formatManwon(value) {
+          var rounded = Math.round(value * 100) / 100;
+          return rounded.toLocaleString('ko-KR', {
+            maximumFractionDigits: 2,
+          });
+        }
+
+        function parseNonNegativeNumber(raw) {
+          var trimmed = String(raw).trim();
+          if (trimmed === '') {
+            return null;
+          }
+          var parsed = Number(trimmed);
+          if (!Number.isFinite(parsed) || parsed < 0) {
+            return null;
+          }
+          return parsed;
+        }
+
+        function getCheckIconSvg() {
+          return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+        }
+
+        function getXIconSvg() {
+          return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';
+        }
+
+        function renderHistory() {
+          if (historyItems.length === 0) {
+            historySection.classList.add('hidden');
+            historyList.innerHTML = '';
+            return;
+          }
+
+          historySection.classList.remove('hidden');
+          historyList.innerHTML = '';
+
+          historyItems.forEach(function (item) {
+            var li = document.createElement('li');
+            li.className = 'history-item';
+
+            var leftDiv = document.createElement('div');
+            leftDiv.className = 'history-left';
+
+            var timeSpan = document.createElement('span');
+            timeSpan.className = 'history-time font-mono-tabular';
+            timeSpan.textContent = item.calculatedAt;
+
+            var sepSpan = document.createElement('span');
+            sepSpan.setAttribute('aria-hidden', 'true');
+            sepSpan.textContent = '·';
+
+            var summarySpan = document.createElement('span');
+            summarySpan.className = 'font-mono-tabular';
+            summarySpan.textContent =
+              '목표 ' + formatManwon(item.targetSales) + '만원 / 예상 ' + formatManwon(item.expectedTotalSales) + '만원';
+
+            leftDiv.appendChild(timeSpan);
+            leftDiv.appendChild(sepSpan);
+            leftDiv.appendChild(summarySpan);
+
+            var rightDiv = document.createElement('div');
+            rightDiv.className = 'history-right';
+
+            if (!item.isAchieved) {
+              var shortfallSpan = document.createElement('span');
+              shortfallSpan.className = 'history-shortfall font-mono-tabular';
+              shortfallSpan.textContent = formatManwon(item.shortfall) + '만원 부족';
+              rightDiv.appendChild(shortfallSpan);
+            }
+
+            var verdictSpan = document.createElement('span');
+            verdictSpan.className = 'history-verdict ' + (item.isAchieved ? 'verdict-achieved' : 'verdict-missed');
+            verdictSpan.textContent = item.isAchieved ? '목표 달성' : '목표 미달';
+            rightDiv.appendChild(verdictSpan);
+
+            li.appendChild(leftDiv);
+            li.appendChild(rightDiv);
+            historyList.appendChild(li);
+          });
+        }
+
+        salesForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+
+          var targetSales = parseNonNegativeNumber(targetInput.value);
+          var currentSales = parseNonNegativeNumber(currentInput.value);
+          var additionalSales = parseNonNegativeNumber(additionalInput.value);
+
+          if (targetSales === null || currentSales === null || additionalSales === null) {
+            emptyState.classList.add('hidden');
+            resultBody.classList.add('hidden');
+            errorBox.classList.remove('hidden');
+            return;
+          }
+
+          var expectedTotalSales = Math.round((currentSales + additionalSales) * 100) / 100;
+          var isAchieved = expectedTotalSales >= targetSales;
+          var shortfall = isAchieved ? 0 : Math.round((targetSales - expectedTotalSales) * 100) / 100;
+          var achievementRate =
+            targetSales === 0 ? 100 : Math.round((expectedTotalSales / targetSales) * 1000) / 10;
+
+          errorBox.classList.add('hidden');
+          emptyState.classList.add('hidden');
+          resultBody.classList.remove('hidden');
+
+          expectedTotalValue.textContent = formatManwon(expectedTotalSales);
+
+          if (isAchieved) {
+            verdictRow.className = 'verdict-row verdict-achieved';
+            verdictIcon.innerHTML = getCheckIconSvg();
+            verdictText.textContent = '목표 달성';
+            shortfallBox.classList.add('hidden');
+          } else {
+            verdictRow.className = 'verdict-row verdict-missed';
+            verdictIcon.innerHTML = getXIconSvg();
+            verdictText.textContent = '목표 미달';
+            shortfallText.textContent = '목표까지 ' + formatManwon(shortfall) + '만원 부족';
+            shortfallBox.classList.remove('hidden');
+          }
+
+          var currentBarPercent =
+            targetSales > 0
+              ? Math.min(100, (currentSales / targetSales) * 100)
+              : expectedTotalSales > 0
+                ? 100
+                : 0;
+
+          var additionalBarPercent =
+            targetSales > 0
+              ? Math.min(Math.max(0, 100 - currentBarPercent), (additionalSales / targetSales) * 100)
+              : 0;
+
+          achievementRateText.textContent = '달성률 ' + achievementRate.toLocaleString('ko-KR') + '%';
+          progressTrack.setAttribute('aria-valuenow', String(Math.min(100, Math.round(achievementRate))));
+          progressCurrent.style.width = currentBarPercent + '%';
+          progressAdditional.style.width = additionalBarPercent + '%';
+
+          if (isAchieved) {
+            progressAdditional.classList.add('achieved');
+            legendAddSwatch.classList.add('achieved');
+          } else {
+            progressAdditional.classList.remove('achieved');
+            legendAddSwatch.classList.remove('achieved');
+          }
+
+          detailTarget.textContent = formatManwon(targetSales) + '만원';
+          detailCurrent.textContent = formatManwon(currentSales) + '만원';
+          detailAdditional.textContent = '+ ' + formatManwon(additionalSales) + '만원';
+          detailTotal.textContent = formatManwon(expectedTotalSales) + '만원';
+
+          var now = new Date();
+          var timeString = now.toLocaleTimeString('ko-KR', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          });
+
+          historyItems.unshift({
+            targetSales: targetSales,
+            currentSales: currentSales,
+            additionalSales: additionalSales,
+            expectedTotalSales: expectedTotalSales,
+            isAchieved: isAchieved,
+            shortfall: shortfall,
+            calculatedAt: timeString,
+          });
+
+          if (historyItems.length > 5) {
+            historyItems = historyItems.slice(0, 5);
+          }
+
+          renderHistory();
+        });
+
+        resetBtn.addEventListener('click', function () {
+          targetInput.value = '';
+          currentInput.value = '';
+          additionalInput.value = '';
+          errorBox.classList.add('hidden');
+          resultBody.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+        });
+
+        clearHistoryBtn.addEventListener('click', function () {
+          historyItems = [];
+          renderHistory();
+        });
+      })();
+    </script>
   </body>
 </html>
-
